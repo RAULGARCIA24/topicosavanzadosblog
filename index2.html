@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hilos en Computación - Guía Definitiva</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Fira+Code&display=swap');
+
+        body {
+            background-color: #030303;
+            color: #d1d5db;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Rastro de luz dinámico */
+        #cursor-glow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, rgba(147, 51, 234, 0.05) 30%, rgba(0, 0, 0, 0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+        }
+
+        .glass-card {
+            background: rgba(15, 15, 20, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(59, 130, 246, 0.4);
+            background: rgba(20, 20, 30, 0.8);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #60a5fa, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 300% 300%;
+            animation: gradient-shift 8s ease infinite;
+        }
+
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .nav-link {
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #3b82f6;
+            transition: width 0.3s;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(to right, #3b82f6, #a855f7);
+            z-index: 100;
+            width: 0%;
+        }
+
+        code { font-family: 'Fira Code', monospace; }
+
+        .custom-list li::before {
+            content: "→";
+            color: #3b82f6;
+            font-weight: bold;
+            display: inline-block;
+            width: 1.5em;
+        }
+    </style>
+</head>
+<body class="selection:bg-purple-500/30">
+
+    <div class="progress-bar" id="reading-progress"></div>
+    <div id="cursor-glow"></div>
+
+    <nav class="fixed left-6 top-1/2 -translate-y-1/2 hidden xl:flex flex-col gap-6 z-50 text-xs font-bold uppercase tracking-widest text-gray-500">
+        <a href="#inicio" class="nav-link hover:text-blue-500">Inicio</a>
+        <a href="#conceptos" class="nav-link hover:text-blue-500">Conceptos</a>
+        <a href="#ventajas" class="nav-link hover:text-blue-500">Pros/Contras</a>
+        <a href="#estados" class="nav-link hover:text-blue-500">Ciclo de Vida</a>
+        <a href="#control" class="nav-link hover:text-blue-500">Control</a>
+        <a href="#sincronizacion" class="nav-link hover:text-blue-500">Sincronización</a>
+        <a href="#buenas-practicas" class="nav-link hover:text-blue-500">Buenas Prácticas</a>
+    </nav>
+
+    <div class="relative z-10 max-w-5xl mx-auto px-6 py-24">
+        
+        <header id="inicio" class="text-center mb-32 reveal">
+            <div class="inline-block px-4 py-1 border border-blue-500/30 rounded-full text-blue-400 text-xs font-bold tracking-widest uppercase mb-6 bg-blue-500/5">
+                Arquitectura de Sistemas de Alto Rendimiento
+            </div>
+            <h1 class="text-6xl md:text-8xl font-black mb-8 gradient-text leading-tight">
+                Multithreading <br> Avanzado
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-400 max-w-3xl mx-auto leading-relaxed">
+                Una inmersión profunda en la ejecución paralela, la gestión de recursos compartidos y la optimización de procesos en la computación moderna.
+            </p>
+            <div class="mt-12 flex flex-wrap justify-center gap-8 text-sm text-gray-500 border-y border-white/5 py-6">
+                <span class="flex items-center gap-2"><strong class="text-white">Autor:</strong> Tech Blog Elite</span>
+                <span class="flex items-center gap-2"><strong class="text-white">Nivel:</strong> Profesional</span>
+                <span class="flex items-center gap-2"><strong class="text-white">Lectura:</strong> 25 min</span>
+            </div>
+        </header>
+
+        <!-- INTRODUCCIÓN EXTENSA -->
+        <section class="mb-32 reveal">
+            <div class="glass-card p-10 md:p-14 rounded-[2rem] border-white/10 relative overflow-hidden">
+                <h2 class="text-3xl font-bold mb-8 text-white">El paradigma de la simultaneidad moderna</h2>
+                <div class="max-w-none text-gray-300 text-lg leading-relaxed space-y-6">
+                    <p>
+                        En la era de los procesadores de muchos núcleos, el desarrollo de software ha dado un giro radical. Ya no basta con optimizar algoritmos secuenciales; el verdadero desafío reside en la **concurrencia**: la capacidad de un sistema para manejar múltiples tareas que se superponen en el tiempo.
+                    </p>
+                    <p>
+                        Un hilo (o thread) es la unidad de ejecución más pequeña que puede ser gestionada por un sistema operativo. A diferencia de los procesos independientes, los hilos dentro de un mismo proceso conviven en un ecosistema compartido, lo que permite una comunicación extremadamente rápida pero introduce peligros latentes como las condiciones de carrera y los bloqueos mutuos.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <div class="space-y-40">
+            <!-- SECCIÓN 1: CONCEPTOS -->
+            <section id="conceptos" class="reveal">
+                <div class="flex flex-col md:flex-row gap-12 items-start">
+                    <div class="md:w-1/2">
+                        <h3 class="text-blue-500 font-black text-6xl opacity-20 mb-2">01</h3>
+                        <h2 class="text-4xl font-bold mb-6 text-white">Anatomía y Memoria</h2>
+                        <p class="text-gray-400 mb-6">Un hilo no es solo una línea de código ejecutándose; es una entidad con su propio contexto pero que respira el mismo aire que sus hermanos.</p>
+                        <ul class="custom-list space-y-4 text-gray-300">
+                            <li><strong>Stack (Pila) Privada:</strong> Cada hilo tiene su propia pila para variables locales y llamadas a funciones.</li>
+                            <li><strong>Registros de CPU:</strong> Incluyen el contador de programa (PC) que indica qué instrucción sigue.</li>
+                            <li><strong>Heap (Montículo) Compartido:</strong> Todos los hilos acceden a los mismos objetos globales y memoria dinámica.</li>
+                            <li><strong>Context Switching:</strong> El proceso por el cual el SO guarda el estado de un hilo para ejecutar otro.</li>
+                        </ul>
+                    </div>
+                    <div class="md:w-1/2 glass-card p-8 rounded-2xl flex flex-col items-center justify-center">
+                        <div class="flex gap-4 mb-6">
+                            <div class="w-16 h-16 rounded-full border-2 border-blue-500 flex items-center justify-center text-blue-500 font-bold shadow-[0_0_15px_rgba(59,130,246,0.3)]">T1</div>
+                            <div class="w-16 h-16 rounded-full border-2 border-purple-500 flex items-center justify-center text-purple-500 font-bold">T2</div>
+                            <div class="w-16 h-16 rounded-full border-2 border-pink-500 flex items-center justify-center text-pink-500 font-bold">T3</div>
+                        </div>
+                        <div class="w-full space-y-2">
+                            <div class="w-full h-8 bg-blue-500/10 border border-blue-500/20 rounded flex items-center justify-center text-[10px] uppercase font-bold tracking-widest text-blue-400">Instrucciones Compartidas</div>
+                            <div class="w-full h-12 bg-purple-500/10 border border-purple-500/20 rounded flex items-center justify-center text-[10px] uppercase font-bold tracking-widest text-purple-400">Memoria Heap (Global)</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 2: VENTAJAS Y DESVENTAJAS (NUEVO) -->
+            <section id="ventajas" class="reveal">
+                <h2 class="text-4xl font-bold mb-12 text-center">Análisis de Impacto</h2>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="glass-card p-10 rounded-3xl border-blue-500/10">
+                        <h3 class="text-2xl font-bold text-blue-400 mb-6">Ventajas</h3>
+                        <ul class="space-y-4 text-gray-400">
+                            <li class="flex items-start gap-3">
+                                <span class="text-blue-500">✔</span>
+                                <span><strong>Responsividad:</strong> Permite que una aplicación siga respondiendo (UI) mientras realiza cálculos pesados.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-blue-500">✔</span>
+                                <span><strong>Economía:</strong> Crear hilos es mucho más barato en términos de recursos que crear procesos completos.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-blue-500">✔</span>
+                                <span><strong>Escalabilidad:</strong> Aprovecha arquitecturas multiprocesador de forma nativa.</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="glass-card p-10 rounded-3xl border-red-500/10">
+                        <h3 class="text-2xl font-bold text-red-400 mb-6">Desafíos</h3>
+                        <ul class="space-y-4 text-gray-400">
+                            <li class="flex items-start gap-3">
+                                <span class="text-red-500">✘</span>
+                                <span><strong>Complejidad:</strong> El flujo de ejecución se vuelve no determinista y difícil de seguir.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-red-500">✘</span>
+                                <span><strong>Deadlocks:</strong> Situaciones donde dos hilos se esperan infinitamente el uno al otro.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-red-500">✘</span>
+                                <span><strong>Dificultad de Debug:</strong> Los errores suelen ser intermitentes y difíciles de replicar (Heisenbugs).</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 3: CICLO DE VIDA DETALLADO -->
+            <section id="estados" class="reveal">
+                <div class="glass-card p-12 rounded-[3rem] text-center border-white/5">
+                    <h2 class="text-4xl font-bold mb-12">Ciclo de Vida del Hilo</h2>
+                    <div class="flex flex-col md:flex-row justify-between items-center gap-6 relative">
+                        <div class="group relative">
+                            <div class="w-24 h-24 rounded-2xl border border-gray-700 bg-gray-900 flex items-center justify-center mb-4 transition-all group-hover:border-blue-500 group-hover:scale-110">
+                                <span class="text-xs font-bold text-gray-500 group-hover:text-blue-400">NEW</span>
+                            </div>
+                            <p class="text-[10px] text-gray-600 uppercase">Creado pero no iniciado</p>
+                        </div>
+                        <div class="hidden md:block w-12 h-px bg-gray-800"></div>
+                        <div class="group relative">
+                            <div class="w-24 h-24 rounded-2xl border border-blue-500 bg-blue-500/10 flex items-center justify-center mb-4 transition-all group-hover:shadow-[0_0_20px_rgba(59,130,246,0.4)] group-hover:scale-110">
+                                <span class="text-xs font-bold text-blue-400">RUNNABLE</span>
+                            </div>
+                            <p class="text-[10px] text-gray-600 uppercase">Listo para ejecutar</p>
+                        </div>
+                        <div class="hidden md:block w-12 h-px bg-gray-800"></div>
+                        <div class="group relative">
+                            <div class="w-24 h-24 rounded-2xl border border-yellow-500 bg-yellow-500/10 flex items-center justify-center mb-4 transition-all group-hover:scale-110">
+                                <span class="text-xs font-bold text-yellow-400">BLOCKED</span>
+                            </div>
+                            <p class="text-[10px] text-gray-600 uppercase">Esperando recurso/IO</p>
+                        </div>
+                        <div class="hidden md:block w-12 h-px bg-gray-800"></div>
+                        <div class="group relative">
+                            <div class="w-24 h-24 rounded-2xl border border-red-500 bg-red-500/10 flex items-center justify-center mb-4 transition-all group-hover:scale-110">
+                                <span class="text-xs font-bold text-red-400">DEAD</span>
+                            </div>
+                            <p class="text-[10px] text-gray-600 uppercase">Ejecución terminada</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 4: MODELOS DE CONTROL (CÓDIGO) -->
+            <section id="control" class="reveal">
+                <div class="flex flex-col md:flex-row gap-16">
+                    <div class="md:w-1/2">
+                        <h2 class="text-4xl font-bold mb-8">Modelos de Implementación</h2>
+                        <div class="space-y-8">
+                            <div class="p-6 bg-white/5 rounded-2xl border-l-4 border-blue-500">
+                                <h4 class="text-xl font-bold mb-2 text-white">Many-to-One</h4>
+                                <p class="text-gray-400 text-sm">Varios hilos de usuario mapeados a un único hilo de kernel. Ineficiente en multicore.</p>
+                            </div>
+                            <div class="p-6 bg-white/5 rounded-2xl border-l-4 border-purple-500">
+                                <h4 class="text-xl font-bold mb-2 text-white">One-to-One</h4>
+                                <p class="text-gray-400 text-sm">Cada hilo de usuario tiene su contraparte en el kernel. Permite paralelismo real.</p>
+                            </div>
+                            <div class="p-6 bg-white/5 rounded-2xl border-l-4 border-pink-500">
+                                <h4 class="text-xl font-bold mb-2 text-white">Many-to-Many</h4>
+                                <p class="text-gray-400 text-sm">Multiplexación flexible. El SO gestiona el pool de hilos de forma dinámica.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="md:w-1/2">
+                        <div class="bg-gray-950 p-8 rounded-3xl border border-white/5 shadow-2xl">
+                            <div class="flex items-center gap-2 mb-6">
+                                <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                                <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                                <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                                <span class="ml-4 text-xs font-mono text-gray-500">ThreadManager.py</span>
+                            </div>
+                            <pre class="text-sm font-mono text-blue-300 leading-relaxed overflow-x-auto">
+<span class="text-purple-400">import</span> threading
+
+<span class="text-gray-500"># Tarea compartida</span>
+<span class="text-purple-400">def</span> <span class="text-yellow-400">task_handler</span>(name):
+    <span class="text-white">print</span>(f"Iniciando {name}")
+    <span class="text-gray-500"># Simulación de carga</span>
+    <span class="text-white">time.sleep</span>(2)
+
+<span class="text-gray-500"># Orquestación</span>
+threads = []
+<span class="text-purple-400">for</span> i <span class="text-purple-400">in</span> range(5):
+    t = threading.Thread(
+        target=task_handler, 
+        args=(f"Thread-{i}",)
+    )
+    threads.append(t)
+    t.start()
+
+<span class="text-gray-500"># Barrera de sincronización</span>
+[t.join() <span class="text-purple-400">for</span> t <span class="text-purple-400">in</span> threads]
+                            </pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 5: SINCRONIZACIÓN AVANZADA -->
+            <section id="sincronizacion" class="reveal">
+                <h2 class="text-4xl font-bold mb-12 text-center">Mecanismos de Control</h2>
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="glass-card p-8 rounded-3xl relative overflow-hidden group">
+                        <div class="absolute -right-4 -bottom-4 text-6xl opacity-5 group-hover:opacity-10 transition-opacity">🔒</div>
+                        <h4 class="text-2xl font-bold mb-4 text-blue-400">Mutex</h4>
+                        <p class="text-gray-400 text-sm leading-relaxed">Asegura que solo un hilo acceda a una sección crítica. Es la herramienta fundamental para evitar inconsistencias en bases de datos o contadores globales.</p>
+                    </div>
+                    <div class="glass-card p-8 rounded-3xl relative overflow-hidden group">
+                        <div class="absolute -right-4 -bottom-4 text-6xl opacity-5 group-hover:opacity-10 transition-opacity">🚦</div>
+                        <h4 class="text-2xl font-bold mb-4 text-purple-400">Semáforos</h4>
+                        <p class="text-gray-400 text-sm leading-relaxed">Un contador que permite un número limitado de accesos simultáneos. Ideal para gestionar pools de conexiones o límites de ancho de banda.</p>
+                    </div>
+                    <div class="glass-card p-8 rounded-3xl relative overflow-hidden group">
+                        <div class="absolute -right-4 -bottom-4 text-6xl opacity-5 group-hover:opacity-10 transition-opacity">👁️</div>
+                        <h4 class="text-2xl font-bold mb-4 text-pink-400">Monitores</h4>
+                        <p class="text-gray-400 text-sm leading-relaxed">Estructura de alto nivel que encapsula variables y métodos, manejando automáticamente la exclusión mutua. Muy común en Java (Synchronized).</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 6: MEJORES PRÁCTICAS (NUEVO) -->
+            <section id="buenas-practicas" class="reveal">
+                <div class="glass-card p-12 rounded-[3rem] border-blue-500/20 bg-gradient-to-br from-blue-950/10 to-transparent">
+                    <h2 class="text-3xl font-bold mb-10 text-white">Reglas de Oro del Multithreading</h2>
+                    <div class="grid md:grid-cols-2 gap-10">
+                        <div class="flex gap-4">
+                            <div class="shrink-0 w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 font-bold">1</div>
+                            <div>
+                                <h5 class="font-bold text-white mb-2">Minimizar Secciones Críticas</h5>
+                                <p class="text-sm text-gray-500">Mantén el código protegido por locks lo más corto posible para evitar cuellos de botella.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="shrink-0 w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 font-bold">2</div>
+                            <div>
+                                <h5 class="font-bold text-white mb-2">Evitar Bloqueos de UI</h5>
+                                <p class="text-sm text-gray-500">Nunca realices I/O o cálculos intensos en el hilo principal (Main Thread) de la interfaz.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="shrink-0 w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 font-bold">3</div>
+                            <div>
+                                <h5 class="font-bold text-white mb-2">Usar Thread Pools</h5>
+                                <p class="text-sm text-gray-500">En lugar de crear y destruir hilos constantemente, reutilízalos usando un pool para ahorrar overhead.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="shrink-0 w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 font-bold">4</div>
+                            <div>
+                                <h5 class="font-bold text-white mb-2">Priorizar Inmutabilidad</h5>
+                                <p class="text-sm text-gray-500">Si los datos no cambian, no necesitan locks. Usa objetos inmutables siempre que sea posible.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- FOOTER / CONCLUSIÓN -->
+        <footer class="mt-48 pt-16 border-t border-white/10 reveal text-center">
+            <h2 class="text-5xl font-black mb-10 gradient-text">El futuro es asíncrono</h2>
+            <p class="text-xl text-gray-500 max-w-2xl mx-auto mb-16 leading-relaxed">
+                Dominar los hilos es la diferencia entre un software que simplemente funciona y uno que vuela. En un mundo multicore, la eficiencia es el nuevo estándar.
+            </p>
+            
+            <div class="mt-12 p-12 bg-blue-600/5 rounded-[2.5rem] border border-blue-500/10 inline-block max-w-xl w-full">
+                <h4 class="text-xl font-bold mb-4 text-white">Únete a la Revolución Técnica</h4>
+                <p class="text-gray-500 mb-8 text-sm">Suscríbete para recibir guías avanzadas sobre arquitectura de sistemas y optimización.</p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <input type="email" placeholder="tu@ingenieria.com" class="flex-grow bg-black/50 border border-white/10 px-6 py-4 rounded-xl text-sm focus:border-blue-500 outline-none transition-all">
+                    <button class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-8 py-4 rounded-xl text-sm transition-all transform hover:scale-105">
+                        SUSCRIBIRSE
+                    </button>
+                </div>
+            </div>
+            
+            <div class="mt-32 flex flex-col items-center">
+                <div class="w-20 h-px bg-gradient-to-r from-transparent via-gray-700 to-transparent mb-8"></div>
+                <div class="flex gap-8 text-xs font-bold tracking-[0.2em] text-gray-600 uppercase mb-4">
+                    <a href="#" class="hover:text-white transition-colors">Github</a>
+                    <a href="#" class="hover:text-white transition-colors">Documentación</a>
+                    <a href="#" class="hover:text-white transition-colors">Soporte</a>
+                </div>
+                <p class="text-[10px] text-gray-700">© 2024 TechThreads Advanced Engineering Blog. Todos los derechos reservados.</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const glow = document.getElementById('cursor-glow');
+        window.addEventListener('mousemove', (e) => {
+            // Animación suave del brillo del cursor
+            glow.animate({ 
+                left: `${e.clientX}px`, 
+                top: `${e.clientY}px` 
+            }, { duration: 800, fill: "forwards" });
+        });
+
+        window.addEventListener('scroll', () => {
+            // Barra de progreso superior
+            const scrollPos = window.scrollY;
+            const totalHeight = document.body.scrollHeight - window.innerHeight;
+            const progress = (scrollPos / totalHeight) * 100;
+            document.getElementById('reading-progress').style.width = `${progress}%`;
+        });
+
+        // Observador de intersección para animaciones al hacer scroll
+        const observerOptions = {
+            threshold: 0.15,
+            rootMargin: "0px 0px -50px 0px"
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { 
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Navegación suave para los enlaces del menú lateral
+        document.querySelectorAll('.nav-link').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                document.querySelector(targetId).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>
